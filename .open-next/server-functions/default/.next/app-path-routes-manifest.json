@@ -1,0 +1,21 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/api/productos/route": "/api/productos",
+  "/api/auth/me/route": "/api/auth/me",
+  "/api/clientes/route": "/api/clientes",
+  "/api/auth/login/route": "/api/auth/login",
+  "/api/auth/logout/route": "/api/auth/logout",
+  "/favicon.ico/route": "/favicon.ico",
+  "/api/auth/refresh/route": "/api/auth/refresh",
+  "/page": "/",
+  "/(protected)/compras/page": "/compras",
+  "/(protected)/configuracion/page": "/configuracion",
+  "/(protected)/inventario/page": "/inventario",
+  "/(protected)/catalogo/page": "/catalogo",
+  "/(protected)/clientes/page": "/clientes",
+  "/(protected)/proveedores/page": "/proveedores",
+  "/(protected)/ventas/page": "/ventas",
+  "/(protected)/woocommerce/page": "/woocommerce",
+  "/(protected)/dashboard/page": "/dashboard",
+  "/login/page": "/login"
+}

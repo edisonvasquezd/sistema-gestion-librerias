@@ -1,0 +1,21 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/productos/route": "app/api/productos/route.js",
+  "/api/auth/me/route": "app/api/auth/me/route.js",
+  "/api/clientes/route": "app/api/clientes/route.js",
+  "/api/auth/login/route": "app/api/auth/login/route.js",
+  "/api/auth/logout/route": "app/api/auth/logout/route.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/api/auth/refresh/route": "app/api/auth/refresh/route.js",
+  "/page": "app/page.js",
+  "/(protected)/compras/page": "app/(protected)/compras/page.js",
+  "/(protected)/configuracion/page": "app/(protected)/configuracion/page.js",
+  "/(protected)/inventario/page": "app/(protected)/inventario/page.js",
+  "/(protected)/catalogo/page": "app/(protected)/catalogo/page.js",
+  "/(protected)/clientes/page": "app/(protected)/clientes/page.js",
+  "/(protected)/proveedores/page": "app/(protected)/proveedores/page.js",
+  "/(protected)/ventas/page": "app/(protected)/ventas/page.js",
+  "/(protected)/woocommerce/page": "app/(protected)/woocommerce/page.js",
+  "/(protected)/dashboard/page": "app/(protected)/dashboard/page.js",
+  "/login/page": "app/login/page.js"
+}

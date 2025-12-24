@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sistema-gestion-librerias",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2024-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "libreria-db",
+      "database_id": "3d82cc44-c745-4e80-b143-67daac816092",
+      "migrations_dir": "src/lib/db/migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "b3e8584923874853b9f549d0063e5e58"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

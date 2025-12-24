@@ -1,0 +1,433 @@
+"use client";
+
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Search, Plus, Edit, Trash2, Users, TrendingUp, DollarSign } from "lucide-react";
+
+// Datos de ejemplo - clientes
+const clientesIniciales = [
+  {
+    id: 1,
+    nombre: "María González",
+    email: "maria.gonzalez@email.com",
+    telefono: "+52 555 123 4567",
+    direccion: "Av. Reforma 123, CDMX",
+    totalCompras: 5,
+    totalGastado: 2450.00,
+    ultimaCompra: "2025-12-24",
+    categoria: "VIP",
+  },
+  {
+    id: 2,
+    nombre: "Juan Pérez",
+    email: "juan.perez@email.com",
+    telefono: "+52 555 234 5678",
+    direccion: "Calle Juárez 456, Guadalajara",
+    totalCompras: 12,
+    totalGastado: 4800.00,
+    ultimaCompra: "2025-12-23",
+    categoria: "VIP",
+  },
+  {
+    id: 3,
+    nombre: "Ana Martínez",
+    email: "ana.martinez@email.com",
+    telefono: "+52 555 345 6789",
+    direccion: "Av. Universidad 789, Monterrey",
+    totalCompras: 3,
+    totalGastado: 850.00,
+    ultimaCompra: "2025-12-22",
+    categoria: "Regular",
+  },
+  {
+    id: 4,
+    nombre: "Carlos Rodríguez",
+    email: "carlos.rodriguez@email.com",
+    telefono: "+52 555 456 7890",
+    direccion: "Calle 5 de Mayo 321, Puebla",
+    totalCompras: 8,
+    totalGastado: 3200.00,
+    ultimaCompra: "2025-12-20",
+    categoria: "VIP",
+  },
+  {
+    id: 5,
+    nombre: "Laura Sánchez",
+    email: "laura.sanchez@email.com",
+    telefono: "+52 555 567 8901",
+    direccion: "Av. Insurgentes 654, CDMX",
+    totalCompras: 2,
+    totalGastado: 420.00,
+    ultimaCompra: "2025-12-18",
+    categoria: "Regular",
+  },
+  {
+    id: 6,
+    nombre: "Pedro Hernández",
+    email: "pedro.hernandez@email.com",
+    telefono: "+52 555 678 9012",
+    direccion: "Calle Hidalgo 987, Querétaro",
+    totalCompras: 1,
+    totalGastado: 150.00,
+    ultimaCompra: "2025-12-15",
+    categoria: "Nuevo",
+  },
+  {
+    id: 7,
+    nombre: "Sofía López",
+    email: "sofia.lopez@email.com",
+    telefono: "+52 555 789 0123",
+    direccion: "Av. Constitución 147, Mérida",
+    totalCompras: 15,
+    totalGastado: 6500.00,
+    ultimaCompra: "2025-12-24",
+    categoria: "VIP",
+  },
+  {
+    id: 8,
+    nombre: "Diego Ramírez",
+    email: "diego.ramirez@email.com",
+    telefono: "+52 555 890 1234",
+    direccion: "Calle Morelos 258, Tijuana",
+    totalCompras: 4,
+    totalGastado: 1200.00,
+    ultimaCompra: "2025-12-21",
+    categoria: "Regular",
+  },
+];
+
+export default function ClientesPage() {
+  const [clientes, setClientes] = useState(clientesIniciales);
+  const [busqueda, setBusqueda] = useState("");
+  const [dialogAbierto, setDialogAbierto] = useState(false);
+  const [modoEdicion, setModoEdicion] = useState(false);
+  const [clienteEditando, setClienteEditando] = useState<number | null>(null);
+
+  // Form data
+  const [formData, setFormData] = useState({
+    nombre: "",
+    email: "",
+    telefono: "",
+    direccion: "",
+  });
+
+  // Filtrar clientes
+  const clientesFiltrados = clientes.filter((cliente) => {
+    return (
+      cliente.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
+      cliente.email.toLowerCase().includes(busqueda.toLowerCase()) ||
+      cliente.telefono.includes(busqueda)
+    );
+  });
+
+  // Abrir dialog para nuevo cliente
+  const abrirDialogNuevo = () => {
+    setModoEdicion(false);
+    setClienteEditando(null);
+    setFormData({
+      nombre: "",
+      email: "",
+      telefono: "",
+      direccion: "",
+    });
+    setDialogAbierto(true);
+  };
+
+  // Abrir dialog para editar cliente
+  const abrirDialogEditar = (cliente: typeof clientes[0]) => {
+    setModoEdicion(true);
+    setClienteEditando(cliente.id);
+    setFormData({
+      nombre: cliente.nombre,
+      email: cliente.email,
+      telefono: cliente.telefono,
+      direccion: cliente.direccion,
+    });
+    setDialogAbierto(true);
+  };
+
+  // Guardar cliente
+  const guardarCliente = () => {
+    if (modoEdicion && clienteEditando) {
+      setClientes(
+        clientes.map((c) =>
+          c.id === clienteEditando
+            ? { ...c, ...formData }
+            : c
+        )
+      );
+    } else {
+      const nuevoCliente = {
+        id: Math.max(...clientes.map((c) => c.id)) + 1,
+        ...formData,
+        totalCompras: 0,
+        totalGastado: 0,
+        ultimaCompra: new Date().toISOString().split("T")[0],
+        categoria: "Nuevo",
+      };
+      setClientes([...clientes, nuevoCliente]);
+    }
+    setDialogAbierto(false);
+  };
+
+  // Eliminar cliente
+  const eliminarCliente = (id: number) => {
+    if (confirm("¿Estás seguro de que deseas eliminar este cliente?")) {
+      setClientes(clientes.filter((c) => c.id !== id));
+    }
+  };
+
+  // Calcular estadísticas
+  const stats = {
+    totalClientes: clientes.length,
+    clientesVIP: clientes.filter((c) => c.categoria === "VIP").length,
+    ingresoTotal: clientes.reduce((sum, c) => sum + c.totalGastado, 0),
+    promedioGasto: clientes.reduce((sum, c) => sum + c.totalGastado, 0) / clientes.length,
+  };
+
+  return (
+    <div className="space-y-6 p-6">
+      {/* Header */}
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
+          <p className="text-muted-foreground">Gestión de clientes y su historial de compras</p>
+        </div>
+        <Dialog open={dialogAbierto} onOpenChange={setDialogAbierto}>
+          <DialogTrigger asChild>
+            <Button onClick={abrirDialogNuevo}>
+              <Plus className="h-4 w-4 mr-2" />
+              Agregar Cliente
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>
+                {modoEdicion ? "Editar Cliente" : "Agregar Nuevo Cliente"}
+              </DialogTitle>
+              <DialogDescription>
+                {modoEdicion
+                  ? "Modifica la información del cliente"
+                  : "Completa los datos del nuevo cliente"
+                }
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="nombre">Nombre Completo</Label>
+                <Input
+                  id="nombre"
+                  value={formData.nombre}
+                  onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                  placeholder="Juan Pérez"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Correo Electrónico</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="cliente@email.com"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="telefono">Teléfono</Label>
+                  <Input
+                    id="telefono"
+                    value={formData.telefono}
+                    onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
+                    placeholder="+52 555 123 4567"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="direccion">Dirección</Label>
+                <Input
+                  id="direccion"
+                  value={formData.direccion}
+                  onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
+                  placeholder="Av. Principal 123, Ciudad"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDialogAbierto(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={guardarCliente}>
+                {modoEdicion ? "Guardar Cambios" : "Agregar Cliente"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* KPIs */}
+      <div className="grid gap-4 md:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Clientes</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalClientes}</div>
+            <p className="text-xs text-muted-foreground">clientes registrados</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Clientes VIP</CardTitle>
+            <TrendingUp className="h-4 w-4 text-amber-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.clientesVIP}</div>
+            <p className="text-xs text-muted-foreground">
+              {((stats.clientesVIP / stats.totalClientes) * 100).toFixed(1)}% del total
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Ingreso Total</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              ${stats.ingresoTotal.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+            </div>
+            <p className="text-xs text-muted-foreground">de todos los clientes</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Gasto Promedio</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              ${stats.promedioGasto.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+            </div>
+            <p className="text-xs text-muted-foreground">por cliente</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabla de clientes */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" />
+            Listado de Clientes
+          </CardTitle>
+          <CardDescription>
+            {clientesFiltrados.length} clientes encontrados
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Búsqueda */}
+          <div className="relative max-w-md">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nombre, email o teléfono..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+
+          {/* Tabla */}
+          <div className="border rounded-md">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Cliente</TableHead>
+                  <TableHead>Contacto</TableHead>
+                  <TableHead>Dirección</TableHead>
+                  <TableHead className="text-right">Compras</TableHead>
+                  <TableHead className="text-right">Total Gastado</TableHead>
+                  <TableHead>Última Compra</TableHead>
+                  <TableHead>Categoría</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {clientesFiltrados.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                      No se encontraron clientes
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  clientesFiltrados.map((cliente) => (
+                    <TableRow key={cliente.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{cliente.nombre}</p>
+                          <p className="text-xs text-muted-foreground">{cliente.email}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm">{cliente.telefono}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
+                        {cliente.direccion}
+                      </TableCell>
+                      <TableCell className="text-right font-medium">
+                        {cliente.totalCompras}
+                      </TableCell>
+                      <TableCell className="text-right font-bold">
+                        ${cliente.totalGastado.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                      </TableCell>
+                      <TableCell className="text-sm">{cliente.ultimaCompra}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            cliente.categoria === "VIP"
+                              ? "default"
+                              : cliente.categoria === "Regular"
+                              ? "secondary"
+                              : "outline"
+                          }
+                        >
+                          {cliente.categoria}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex gap-2 justify-end">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => abrirDialogEditar(cliente)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => eliminarCliente(cliente.id)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
